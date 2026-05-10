@@ -1699,9 +1699,111 @@
       background-attachment: local, local, scroll, scroll;
     }
   }
+
+  /* =========================================================
+     23. CATEGORY FILTER PILLS (overview view only)
+     CSS-only filter system: body[data-filter="X"] hides
+     .ov-card without [data-category~="X"], and via :has()
+     also hides the parent grid + group label when empty.
+     The :has() selectors require Chrome 105+, Safari 15.4+,
+     Firefox 121+ — full support across modern browsers.
+  ========================================================= */
+  .ov-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 28px 0 36px;
+    padding: 0;
+  }
+  .ov-filter-label {
+    font-family: var(--sans);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-mute);
+    margin-right: 8px;
+  }
+  .filter-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 15px 6px;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink-soft);
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    cursor: pointer;
+    transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    line-height: 1;
+  }
+  .filter-pill:hover {
+    border-color: var(--ink-soft);
+    color: var(--ink);
+    background: var(--paper-2);
+  }
+  .filter-pill.active {
+    background: var(--oxblood);
+    border-color: var(--oxblood);
+    color: var(--paper);
+  }
+  .filter-pill .count {
+    opacity: 0.65;
+    font-feature-settings: 'tnum' 1;
+    font-size: 10.5px;
+    font-weight: 400;
+    padding: 1px 5px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.06);
+    min-width: 14px;
+    text-align: center;
+  }
+  .filter-pill.active .count {
+    background: rgba(255, 255, 255, 0.18);
+    opacity: 0.88;
+  }
+
+  /* Filter rules — only on screen, not print */
+  @media screen {
+    body[data-filter="growth"] .ov-card:not([data-category~="growth"]) { display: none; }
+    body[data-filter="growth"] .overview:not(:has(.ov-card[data-category~="growth"])) { display: none; }
+    body[data-filter="growth"] .group-label:has(+ .overview:not(:has(.ov-card[data-category~="growth"]))) { display: none; }
+
+    body[data-filter="value"] .ov-card:not([data-category~="value"]) { display: none; }
+    body[data-filter="value"] .overview:not(:has(.ov-card[data-category~="value"])) { display: none; }
+    body[data-filter="value"] .group-label:has(+ .overview:not(:has(.ov-card[data-category~="value"]))) { display: none; }
+
+    body[data-filter="macro"] .ov-card:not([data-category~="macro"]) { display: none; }
+    body[data-filter="macro"] .overview:not(:has(.ov-card[data-category~="macro"])) { display: none; }
+    body[data-filter="macro"] .group-label:has(+ .overview:not(:has(.ov-card[data-category~="macro"]))) { display: none; }
+
+    body[data-filter="distressed"] .ov-card:not([data-category~="distressed"]) { display: none; }
+    body[data-filter="distressed"] .overview:not(:has(.ov-card[data-category~="distressed"])) { display: none; }
+    body[data-filter="distressed"] .group-label:has(+ .overview:not(:has(.ov-card[data-category~="distressed"]))) { display: none; }
+
+    body[data-filter="multi-strategy"] .ov-card:not([data-category~="multi-strategy"]) { display: none; }
+    body[data-filter="multi-strategy"] .overview:not(:has(.ov-card[data-category~="multi-strategy"])) { display: none; }
+    body[data-filter="multi-strategy"] .group-label:has(+ .overview:not(:has(.ov-card[data-category~="multi-strategy"]))) { display: none; }
+  }
+
+  /* Print: hide pills, ignore filter (always show all cards) */
+  @media print {
+    .ov-filters { display: none !important; }
+  }
+
+  /* Dark mode pill tweaks — count chip needs different bg on dark */
+  @media (prefers-color-scheme: dark) {
+    .filter-pill .count { background: rgba(255, 255, 255, 0.06); }
+    .filter-pill.active .count { background: rgba(0, 0, 0, 0.25); }
+  }
 </style>
 </head>
-<body data-lang="en" data-view="overview">
+<body data-lang="en" data-view="overview" data-filter="all">
 
 <!-- ===========================================================
      STICKY TOP NAVIGATION
@@ -1789,6 +1891,37 @@
       </p>
     </div>
 
+    <!-- Category filter pills (CSS-driven via body[data-filter] + data-category~=) -->
+    <div class="ov-filters" role="toolbar" aria-label="Filter masters by category">
+      <span class="ov-filter-label">
+        <span class="en">Filter</span><span class="tc">篩選</span>
+      </span>
+      <button class="filter-pill active" data-filter="all" type="button">
+        <span class="en">All</span><span class="tc">全部</span>
+        <span class="count" aria-hidden="true"></span>
+      </button>
+      <button class="filter-pill" data-filter="growth" type="button">
+        <span class="en">Growth</span><span class="tc">成長</span>
+        <span class="count" aria-hidden="true"></span>
+      </button>
+      <button class="filter-pill" data-filter="value" type="button">
+        <span class="en">Value &amp; Quality</span><span class="tc">價值與品質</span>
+        <span class="count" aria-hidden="true"></span>
+      </button>
+      <button class="filter-pill" data-filter="macro" type="button">
+        <span class="en">Macro</span><span class="tc">宏觀</span>
+        <span class="count" aria-hidden="true"></span>
+      </button>
+      <button class="filter-pill" data-filter="distressed" type="button">
+        <span class="en">Distressed</span><span class="tc">困境</span>
+        <span class="count" aria-hidden="true"></span>
+      </button>
+      <button class="filter-pill" data-filter="multi-strategy" type="button">
+        <span class="en">Multi-Strategy</span><span class="tc">多策略</span>
+        <span class="count" aria-hidden="true"></span>
+      </button>
+    </div>
+
     <div class="group-label">
       <span class="gnum">I</span>
       <span class="en">Growth &amp; Momentum</span>
@@ -1796,7 +1929,7 @@
     </div>
 
     <div class="overview cols-3">
-      <a class="ov-card a-oneil" data-view="oneil" href="#oneil">
+      <a class="ov-card a-oneil" data-view="oneil" data-category="growth" href="#oneil">
         <div class="accent-bar"></div>
         <div class="role"><span class="en">Architect of CAN SLIM</span><span class="tc">CAN SLIM 創始者</span></div>
         <div class="name">William <em>O'Neil</em></div>
@@ -1814,7 +1947,7 @@
         </div>
       </a>
 
-      <a class="ov-card a-minervini" data-view="minervini" href="#minervini">
+      <a class="ov-card a-minervini" data-view="minervini" data-category="growth" href="#minervini">
         <div class="accent-bar"></div>
         <div class="role"><span class="en">SEPA · US Investing Champion</span><span class="tc">SEPA · 全美投資冠軍</span></div>
         <div class="name">Mark <em>Minervini</em></div>
@@ -1832,7 +1965,7 @@
         </div>
       </a>
 
-      <a class="ov-card a-lynch" data-view="lynch" href="#lynch">
+      <a class="ov-card a-lynch" data-view="lynch" data-category="growth" href="#lynch">
         <div class="accent-bar"></div>
         <div class="role"><span class="en">Magellan · Tenbagger Hunter</span><span class="tc">麥哲倫基金 · 十倍股獵人</span></div>
         <div class="name">Peter <em>Lynch</em></div>
@@ -1858,7 +1991,7 @@
     </div>
 
     <div class="overview cols-2">
-      <a class="ov-card a-cohen" data-view="cohen" href="#cohen">
+      <a class="ov-card a-cohen" data-view="cohen" data-category="multi-strategy" href="#cohen">
         <div class="accent-bar"></div>
         <div class="role"><span class="en">SAC · Point72 · Edge Trader</span><span class="tc">SAC · Point72 · 邊際優勢交易者</span></div>
         <div class="name">Steven <em>Cohen</em></div>
@@ -1876,7 +2009,7 @@
         </div>
       </a>
 
-      <a class="ov-card a-marks" data-view="marks" href="#marks">
+      <a class="ov-card a-marks" data-view="marks" data-category="distressed" href="#marks">
         <div class="accent-bar"></div>
         <div class="role"><span class="en">Oaktree · Second-Level Thinking</span><span class="tc">橡樹資本 · 第二層思考</span></div>
         <div class="name">Howard <em>Marks</em></div>
@@ -1894,7 +2027,7 @@
         </div>
       </a>
 
-      <a class="ov-card a-tepper" data-view="tepper" href="#tepper">
+      <a class="ov-card a-tepper" data-view="tepper" data-category="distressed macro" href="#tepper">
         <div class="accent-bar"></div>
         <div class="role"><span class="en">Appaloosa · The Distressed Macro</span><span class="tc">Appaloosa · 困境總體</span></div>
         <div class="name">David <em>Tepper</em></div>
@@ -1912,7 +2045,7 @@
         </div>
       </a>
 
-      <a class="ov-card a-mandel" data-view="mandel" href="#mandel">
+      <a class="ov-card a-mandel" data-view="mandel" data-category="value" href="#mandel">
         <div class="accent-bar"></div>
         <div class="role"><span class="en">Lone Pine · Tiger Cub · Quality Growth</span><span class="tc">孤松資本 · 老虎之子 · 優質成長</span></div>
         <div class="name">Steve <em>Mandel</em></div>
@@ -1938,7 +2071,7 @@
     </div>
 
     <div class="overview cols-2">
-      <a class="ov-card a-buffett" data-view="buffett" href="#buffett">
+      <a class="ov-card a-buffett" data-view="buffett" data-category="value" href="#buffett">
         <div class="accent-bar"></div>
         <div class="role"><span class="en">Berkshire · The Quality Compounder</span><span class="tc">波克夏 · 品質複利之王</span></div>
         <div class="name">Warren <em>Buffett</em></div>
@@ -1956,7 +2089,7 @@
         </div>
       </a>
 
-      <a class="ov-card a-druckenmiller" data-view="druckenmiller" href="#druckenmiller">
+      <a class="ov-card a-druckenmiller" data-view="druckenmiller" data-category="macro" href="#druckenmiller">
         <div class="accent-bar"></div>
         <div class="role"><span class="en">Duquesne · Quantum · Macro Master</span><span class="tc">Duquesne · Quantum · 宏觀大師</span></div>
         <div class="name">Stanley <em>Druckenmiller</em></div>
@@ -3102,20 +3235,20 @@
         <thead>
           <tr>
             <th class="dim"></th>
-            <th class="h-oneil"><span class="role"><span class="en">Architect of Momentum</span><span class="tc">動能架構師</span></span>O'Neil</th>
-            <th class="h-minervini"><span class="role"><span class="en">Disciplined Operator</span><span class="tc">紀律操作者</span></span>Minervini</th>
-            <th class="h-lynch"><span class="role"><span class="en">Storyteller</span><span class="tc">說故事人</span></span>Lynch</th>
-            <th class="h-cohen"><span class="role"><span class="en">Edge Hunter</span><span class="tc">邊際優勢獵人</span></span>Cohen</th>
-            <th class="h-marks"><span class="role"><span class="en">Cycle Philosopher</span><span class="tc">景氣循環哲學家</span></span>Marks</th>
-            <th class="h-tepper"><span class="role"><span class="en">Pragmatic Contrarian</span><span class="tc">務實逆向者</span></span>Tepper</th>
-            <th class="h-mandel"><span class="role"><span class="en">Quality Compounder</span><span class="tc">品質複利者</span></span>Mandel</th>
-            <th class="h-buffett"><span class="role"><span class="en">Compounding Owner</span><span class="tc">複利持有者</span></span>Buffett</th>
-            <th class="h-druckenmiller"><span class="role"><span class="en">Macro Marksman</span><span class="tc">宏觀神槍手</span></span>Druckenmiller</th>
+            <th class="h-oneil" scope="col"><span class="role"><span class="en">Architect of Momentum</span><span class="tc">動能架構師</span></span>O'Neil</th>
+            <th class="h-minervini" scope="col"><span class="role"><span class="en">Disciplined Operator</span><span class="tc">紀律操作者</span></span>Minervini</th>
+            <th class="h-lynch" scope="col"><span class="role"><span class="en">Storyteller</span><span class="tc">說故事人</span></span>Lynch</th>
+            <th class="h-cohen" scope="col"><span class="role"><span class="en">Edge Hunter</span><span class="tc">邊際優勢獵人</span></span>Cohen</th>
+            <th class="h-marks" scope="col"><span class="role"><span class="en">Cycle Philosopher</span><span class="tc">景氣循環哲學家</span></span>Marks</th>
+            <th class="h-tepper" scope="col"><span class="role"><span class="en">Pragmatic Contrarian</span><span class="tc">務實逆向者</span></span>Tepper</th>
+            <th class="h-mandel" scope="col"><span class="role"><span class="en">Quality Compounder</span><span class="tc">品質複利者</span></span>Mandel</th>
+            <th class="h-buffett" scope="col"><span class="role"><span class="en">Compounding Owner</span><span class="tc">複利持有者</span></span>Buffett</th>
+            <th class="h-druckenmiller" scope="col"><span class="role"><span class="en">Macro Marksman</span><span class="tc">宏觀神槍手</span></span>Druckenmiller</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <th class="dim"><span class="en">Core philosophy</span><span class="tc">核心哲學</span></th>
+            <th class="dim" scope="row"><span class="en">Core philosophy</span><span class="tc">核心哲學</span></th>
             <td class="c-oneil"><span class="en"><b>Buy what institutions are buying.</b> Combine fundamentals (earnings) with technicals (base + breakout) and the market's permission slip.</span><span class="tc"><b>買進機構正在買的。</b>結合基本面(盈餘)、技術面(底部 + 突破)與大盤許可。</span></td>
             <td class="c-minervini"><span class="en"><b>Own only confirmed Stage-2 leaders.</b> Pre-screen ruthlessly with the trend template; enter at the tightest pivot.</span><span class="tc"><b>只持有確認的第 2 階段領導股。</b>用趨勢模板嚴格篩選,在最緊縮的樞紐點進場。</span></td>
             <td class="c-lynch"><span class="en"><b>Own the company, not the ticker.</b> The story drives the position; the price drives nothing.</span><span class="tc"><b>持有公司,而非代號。</b>故事決定部位,價格決定不了任何事。</span></td>
@@ -3127,7 +3260,7 @@
             <td class="c-druckenmiller"><span class="en"><b>Liquidity drives prices.</b> Read the policy, find the cleanest expression, swing the bat when convicted, exit fast when wrong.</span><span class="tc"><b>流動性主導價格。</b>讀政策、找最乾淨表達、有信念時揮棒、錯時快速出場。</span></td>
           </tr>
           <tr>
-            <th class="dim"><span class="en">Primary lens</span><span class="tc">主要視角</span></th>
+            <th class="dim" scope="row"><span class="en">Primary lens</span><span class="tc">主要視角</span></th>
             <td class="c-oneil"><span class="tag">F + T</span> <span class="en">Fundamental and technical, equal weight.</span><span class="tc">基本面 + 技術面,等權。</span></td>
             <td class="c-minervini"><span class="tag">T &gt; F</span> <span class="en">Technical primary; fundamentals as a quality screen.</span><span class="tc">技術為主;基本面僅為品質篩選。</span></td>
             <td class="c-lynch"><span class="tag">F only</span> <span class="en">Pure fundamental; charts irrelevant.</span><span class="tc">純粹基本面;線圖無關。</span></td>
@@ -3139,7 +3272,7 @@
             <td class="c-druckenmiller"><span class="tag">Macro + F</span> <span class="en">Top-down macro chooses the regime; fundamentals choose the instrument.</span><span class="tc">由上而下宏觀選體制;基本面選工具。</span></td>
           </tr>
           <tr>
-            <th class="dim"><span class="en">Time horizon</span><span class="tc">持有期間</span></th>
+            <th class="dim" scope="row"><span class="en">Time horizon</span><span class="tc">持有期間</span></th>
             <td class="c-oneil"><span class="en">Weeks to a few months &mdash; ride a single base-to-base advance.</span><span class="tc">數週至數月 — 騎乘從一個底部到下一個底部的漲勢。</span></td>
             <td class="c-minervini"><span class="en">Days to a few months &mdash; exit when the trend or RS rolls over.</span><span class="tc">數日至數月 — 趨勢或 RS 反轉即出場。</span></td>
             <td class="c-lynch"><span class="en">Years &mdash; until the story breaks or the multiple becomes silly.</span><span class="tc">數年 — 直到故事改變或本益比離譜。</span></td>
@@ -3151,7 +3284,7 @@
             <td class="c-druckenmiller"><span class="en">Months &mdash; until the macro regime changes; reverses fast when it does.</span><span class="tc">數月 — 直到宏觀體制改變;一旦改變立刻反向。</span></td>
           </tr>
           <tr>
-            <th class="dim"><span class="en">Buy trigger</span><span class="tc">買進觸發</span></th>
+            <th class="dim" scope="row"><span class="en">Buy trigger</span><span class="tc">買進觸發</span></th>
             <td class="c-oneil"><span class="en">Pivot break out of cup-with-handle on volume ≥ 1.4–1.5× the 50-day average.</span><span class="tc">杯柄樞紐點突破,量能 ≥ 50 日均量 1.4–1.5 倍。</span></td>
             <td class="c-minervini"><span class="en">VCP breakout, all 8 trend-template criteria pre-met, RS ≥ 70.</span><span class="tc">VCP 突破,8 項趨勢模板皆過,RS ≥ 70。</span></td>
             <td class="c-lynch"><span class="en">PEG &lt; 1, balance sheet sound, story understood end-to-end.</span><span class="tc">PEG &lt; 1、資產負債表健康、故事從頭到尾理解。</span></td>
@@ -3163,7 +3296,7 @@
             <td class="c-druckenmiller"><span class="en">Macro regime turning; cleanest single expression of the thesis identified.</span><span class="tc">宏觀體制轉向;論點最乾淨的單一表達已識別。</span></td>
           </tr>
           <tr>
-            <th class="dim"><span class="en">Stop loss</span><span class="tc">停損</span></th>
+            <th class="dim" scope="row"><span class="en">Stop loss</span><span class="tc">停損</span></th>
             <td class="c-oneil"><span class="en"><b>−7% to −8%</b> from cost. Non-negotiable.</span><span class="tc"><b>成本價 −7% 至 −8%</b>。不容妥協。</span></td>
             <td class="c-minervini"><span class="en"><b>−7% to −8%</b>; max −10%. Average loss target much lower.</span><span class="tc"><b>−7% 至 −8%</b>;最多 −10%;平均虧損目標遠更低。</span></td>
             <td class="c-lynch"><span class="en">No fixed % stop &mdash; sells on story break or fundamentals deterioration.</span><span class="tc">無固定停損 — 故事改變或基本面惡化才賣。</span></td>
@@ -3175,7 +3308,7 @@
             <td class="c-druckenmiller"><span class="en">Cuts fast on macro thesis breakdown &mdash; "live to trade tomorrow." Same hour as the thesis dies.</span><span class="tc">宏觀論點破裂時快速砍倉 — 「活到明天再交易」;論點死亡的同一小時。</span></td>
           </tr>
           <tr>
-            <th class="dim"><span class="en">Position sizing</span><span class="tc">部位規模</span></th>
+            <th class="dim" scope="row"><span class="en">Position sizing</span><span class="tc">部位規模</span></th>
             <td class="c-oneil"><span class="en">Concentrated: 4–8 holdings, pyramid into top performers.</span><span class="tc">集中:4–8 檔,績效最佳者向上加碼。</span></td>
             <td class="c-minervini"><span class="en">Highly concentrated; progressive exposure tied to drawdown.</span><span class="tc">高度集中;曝險隨回撤動態調整。</span></td>
             <td class="c-lynch"><span class="en">Diversified by necessity (Magellan held 1,400+); but rules are the same one-by-one.</span><span class="tc">因規模必須分散(麥哲倫曾持 1400+ 檔);但每檔規則仍逐一適用。</span></td>
@@ -3187,7 +3320,7 @@
             <td class="c-druckenmiller"><span class="en"><b>"Swing the bat"</b> &mdash; up to 100%+ of NAV (leveraged) on highest-conviction trades.</span><span class="tc"><b>「揮棒」</b> — 最高信念交易上達 NAV <b>100%+</b>(以槓桿形式)。</span></td>
           </tr>
           <tr>
-            <th class="dim"><span class="en">Market timing</span><span class="tc">大盤擇時</span></th>
+            <th class="dim" scope="row"><span class="en">Market timing</span><span class="tc">大盤擇時</span></th>
             <td class="c-oneil"><span class="en">Active &mdash; track distribution days; raise cash in correction.</span><span class="tc">主動 — 追蹤派發日,修正期提高現金。</span></td>
             <td class="c-minervini"><span class="en">Active &mdash; reduce exposure when stops trigger sequentially.</span><span class="tc">主動 — 連續觸發停損即降低曝險。</span></td>
             <td class="c-lynch"><span class="en"><b>None.</b> "Far more money has been lost preparing for corrections than in the corrections themselves."</span><span class="tc"><b>不擇時。</b>「為修正做準備所損失的錢,遠多於修正本身造成的損失。」</span></td>
@@ -3199,7 +3332,7 @@
             <td class="c-druckenmiller"><span class="en"><b>Timing IS the alpha.</b> Position 6–18 months ahead of policy; reverse on regime change.</span><span class="tc"><b>擇時就是阿爾法。</b>政策前 6–18 個月定位;體制改變時反向。</span></td>
           </tr>
           <tr>
-            <th class="dim"><span class="en">Best when…</span><span class="tc">最適場景</span></th>
+            <th class="dim" scope="row"><span class="en">Best when…</span><span class="tc">最適場景</span></th>
             <td class="c-oneil"><span class="en">Confirmed bull market with strong leadership rotation.</span><span class="tc">確認的牛市,領導族群輪動強勁。</span></td>
             <td class="c-minervini"><span class="en">Trending market with low correlation; clear winners and losers.</span><span class="tc">低相關性的趨勢市,贏家輸家分明。</span></td>
             <td class="c-lynch"><span class="en">Any market &mdash; alpha is in the company, not the cycle.</span><span class="tc">任何市場 — 阿爾法在公司,不在循環。</span></td>
@@ -3211,7 +3344,7 @@
             <td class="c-druckenmiller"><span class="en">Major macro inflections &mdash; policy turns, currency crises, liquidity regime changes.</span><span class="tc">重大宏觀轉折 — 政策轉向、貨幣危機、流動性體制變化。</span></td>
           </tr>
           <tr>
-            <th class="dim"><span class="en">Worst when…</span><span class="tc">最弱場景</span></th>
+            <th class="dim" scope="row"><span class="en">Worst when…</span><span class="tc">最弱場景</span></th>
             <td class="c-oneil"><span class="en">Choppy, sector-rotation-only markets &mdash; many false breakouts.</span><span class="tc">僅有族群輪動的震盪市 — 假突破頻繁。</span></td>
             <td class="c-minervini"><span class="en">Range-bound markets &mdash; trend template rarely satisfied.</span><span class="tc">區間盤整市 — 趨勢模板難以滿足。</span></td>
             <td class="c-lynch"><span class="en">Bubble markets where stories are richly discounted.</span><span class="tc">故事被充分定價的泡沫市。</span></td>
@@ -3223,7 +3356,7 @@
             <td class="c-druckenmiller"><span class="en">Range-bound markets without clear policy or liquidity catalyst.</span><span class="tc">無清晰政策或流動性催化劑的區間市。</span></td>
           </tr>
           <tr>
-            <th class="dim"><span class="en">Famed track record</span><span class="tc">代表績效</span></th>
+            <th class="dim" scope="row"><span class="en">Famed track record</span><span class="tc">代表績效</span></th>
             <td class="c-oneil"><span class="en">Tripled account 1962–63; built $200M firm by 1990s.</span><span class="tc">1962–63 帳戶三倍;1990 年代建立 2 億美元公司。</span></td>
             <td class="c-minervini"><span class="en">USIC champion: <b>+155%</b> (1997), <b>+334.8%</b> (2021).</span><span class="tc">USIC 冠軍:<b>+155%</b>(1997)、<b>+334.8%</b>(2021)。</span></td>
             <td class="c-lynch"><span class="en">Magellan <b>29.2% CAGR</b> over 13 years; $18M → $14B.</span><span class="tc">麥哲倫 13 年 <b>29.2%</b> 年化;1800 萬 → 140 億美元。</span></td>
@@ -3313,6 +3446,27 @@
   const VALID_VIEWS = ['overview', 'oneil', 'minervini', 'lynch', 'cohen', 'marks', 'tepper', 'mandel', 'buffett', 'druckenmiller', 'matrix'];
   const MASTER_VIEWS = ['oneil', 'minervini', 'lynch', 'cohen', 'marks', 'tepper', 'mandel', 'buffett', 'druckenmiller'];
 
+  // Bilingual document.title map — [English, Traditional Chinese]
+  const TITLES = {
+    overview:      ['Investment Masters — Reference Dashboard', '投資大師 — 參考儀表板'],
+    oneil:         ["William O'Neil — Investment Masters",      "威廉 · 奧尼爾 — 投資大師"],
+    minervini:     ['Mark Minervini — Investment Masters',      '馬克 · 米奈爾維尼 — 投資大師'],
+    lynch:         ['Peter Lynch — Investment Masters',         '彼得 · 林奇 — 投資大師'],
+    cohen:         ['Steven Cohen — Investment Masters',        '史蒂文 · 科恩 — 投資大師'],
+    marks:         ['Howard Marks — Investment Masters',        '霍華德 · 馬克斯 — 投資大師'],
+    tepper:        ['David Tepper — Investment Masters',        '大衛 · 泰珀 — 投資大師'],
+    mandel:        ['Steve Mandel — Investment Masters',        '史蒂夫 · 曼德爾 — 投資大師'],
+    buffett:       ['Warren Buffett — Investment Masters',      '華倫 · 巴菲特 — 投資大師'],
+    druckenmiller: ['Stanley Druckenmiller — Investment Masters', '史丹利 · 德魯肯米勒 — 投資大師'],
+    matrix:        ['Comparative Matrix — Investment Masters',  '對照矩陣 — 投資大師']
+  };
+  function updateTitle() {
+    const view = document.body.getAttribute('data-view') || 'overview';
+    const lang = document.body.getAttribute('data-lang') || 'en';
+    const pair = TITLES[view] || TITLES.overview;
+    document.title = lang === 'tc' ? pair[1] : pair[0];
+  }
+
   function navigateTo(view, push = true) {
     if (!VALID_VIEWS.includes(view)) view = 'overview';
 
@@ -3327,6 +3481,7 @@
       });
       window.scrollTo(0, 0);
       updateScrollProgress();
+      updateTitle();
       rearmAnimations();
     };
 
@@ -3377,6 +3532,7 @@
     const next = current === 'en' ? 'tc' : 'en';
     document.body.setAttribute('data-lang', next);
     document.documentElement.lang = next === 'tc' ? 'zh-Hant' : 'en';
+    updateTitle();  // browser-tab title follows language
   }
 
   // =========================================================
@@ -3492,6 +3648,62 @@
   }, { passive: true });
 
   // =========================================================
+  // KEYBOARD NAVIGATION (left/right arrows on master views)
+  // =========================================================
+  // Mirrors the swipe gesture for desktop. ArrowLeft = prev master,
+  // ArrowRight = next master. Skipped if user is in a form field,
+  // if any modifier key is held (Cmd-Left = browser back), or if
+  // the active view isn't a master profile (overview/matrix excluded).
+  document.addEventListener('keydown', e => {
+    if (e.target.closest('input, textarea, select, [contenteditable]')) return;
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+
+    const currentView = document.body.getAttribute('data-view');
+    if (!MASTER_VIEWS.includes(currentView)) return;
+
+    const sel = e.key === 'ArrowLeft' ? '.pager-link.prev' : '.pager-link.next';
+    const link = document.querySelector('.view.view-active ' + sel);
+    if (!link || link.classList.contains('empty') || !link.dataset.view) return;
+
+    e.preventDefault();  // suppress any default scroll behaviour
+    navigateTo(link.dataset.view);
+  });
+
+  // =========================================================
+  // CATEGORY FILTER (overview only)
+  // =========================================================
+  // Sets body[data-filter] which the CSS uses to hide non-matching
+  // .ov-card elements (and via :has(), their now-empty parent grids
+  // and group labels).
+  function setFilter(category) {
+    document.body.setAttribute('data-filter', category);
+    document.querySelectorAll('.filter-pill').forEach(p => {
+      p.classList.toggle('active', p.dataset.filter === category);
+    });
+  }
+  document.addEventListener('click', e => {
+    const pill = e.target.closest('.filter-pill');
+    if (pill && pill.dataset.filter) {
+      e.preventDefault();
+      setFilter(pill.dataset.filter);
+    }
+  });
+
+  // Compute and inject card counts into each filter pill at boot
+  function updatePillCounts() {
+    const allCount = document.querySelectorAll('.ov-card').length;
+    document.querySelectorAll('.filter-pill').forEach(pill => {
+      const cat = pill.dataset.filter;
+      const count = (cat === 'all')
+        ? allCount
+        : document.querySelectorAll('.ov-card[data-category~="' + cat + '"]').length;
+      const slot = pill.querySelector('.count');
+      if (slot) slot.textContent = count;
+    });
+  }
+
+  // =========================================================
   // INIT
   // =========================================================
   document.addEventListener('DOMContentLoaded', () => {
@@ -3499,6 +3711,7 @@
     setupMatrix();
     setupSvgObserver();
     updateScrollProgress();
+    updatePillCounts();
   });
 </script>
 </body>
